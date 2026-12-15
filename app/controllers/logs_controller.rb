@@ -311,9 +311,14 @@ class LogsController < ApplicationController
     @users = User.all
 
     # 1. 既存のベースとなるラウンド絞り込み（ターゲット: bull）
-    base_rounds = @base_record_rounds.joins(:darts)
+    base_rounds = @base_record_rounds.unscope(where: :condition)
+                                     .joins(:darts)
                                      .where(darts: { target: "bull" })
                                      .distinct
+    
+    if params[:conditions].present?
+      base_rounds = base_rounds.where(condition: params[:conditions])
+    end
 
     # 2. 既存の日付・回数などのフィルターを全体に適用
     filtered_base_rounds = filter_by_time(base_rounds)

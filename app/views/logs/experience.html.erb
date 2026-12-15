@@ -13,6 +13,13 @@
           data-bs-target="#filterPanel"
         >
           Filter
+          <%# --- 追加：Condition のバッジ表示 --- %>
+          <% if params[:conditions].present? %>
+            <span class="badge text-bg-secondary">
+              <%= Array(params[:conditions]).map { |c| condition_labels[c] || c }.join(" / ") %>
+            </span>
+          <% end %>
+
           <% if params[:day_from].present? || params[:day_to].present? %>
             <span class="badge text-bg-secondary">
               <%= date_range(params[:day_from], params[:day_to]) %>
@@ -71,6 +78,7 @@
                   method: :get,
                   local: true do %>
 
+        <%# --- User 選択（既存のまま） --- %>
         <div class="card border-light mb-2">
           <div class="card-body py-2">
             <div class="d-flex align-items-center justify-content-between mb-2">
@@ -128,6 +136,37 @@
           </div>
         </div>
 
+        <%# --- 追加：Condition 選択カード --- %>
+        <div class="card border-light mb-2">
+          <div class="card-body py-2">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="fw-semibold text-secondary">Condition</span>
+
+              <% if params[:conditions].present? %>
+                <span class="badge text-bg-secondary">
+                  <%= Array(params[:conditions]).size %>件選択
+                </span>
+              <% end %>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <% selected_conditions = Array(params[:conditions]) %>
+              <% condition_labels.each do |key, label| %>
+                <%= check_box_tag "conditions[]",
+                      key,
+                      selected_conditions.include?(key),
+                      id: "condition_#{key}",
+                      class: "btn-check",
+                      autocomplete: "off" %>
+                <%= label_tag "condition_#{key}",
+                      label,
+                      class: "btn btn-outline-secondary btn-sm" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <%# --- Day（既存のまま） --- %>
         <div class="card border-light mb-2">
           <div class="card-body py-2">
             <div class="d-flex align-items-center justify-content-between mb-2">

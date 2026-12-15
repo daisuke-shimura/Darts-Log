@@ -270,4 +270,14 @@ module LogsHelper
   
     { x: x_avg, y: y_avg }
   end
+
+  # コンディションのラベル
+  def condition_labels
+    {
+      "normal"    => "通常",
+      "blindfold" => "目隠し",
+      "right_eye" => "右目",
+      "left_eye"  => "左目"
+    }
+  end
 end
