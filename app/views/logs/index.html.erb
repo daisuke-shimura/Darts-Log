@@ -51,6 +51,26 @@
   <hr>
   <p>ダーツの総計：<%= @darts_all.count %></p>
 
+  <turbo-frame id="variance_result">
+    <div class="mb-3">
+      <%= link_to "分散を計算",
+          logs_path(request.query_parameters.merge(calc_variance: "1")),
+          class: "btn btn-outline-primary btn-sm mb-2" %>
+
+      <% if @variance.present? %>
+        <p class="mb-1">共分散：<%= @variance[:covariance] %></p>
+        <p class="mb-1">x分散：<%= @variance[:variance_x] %></p>
+        <p class="mb-1">y分散：<%= @variance[:variance_y] %></p>
+      <% elsif params[:calc_variance] == "1" %>
+        <p class="mb-1 text-muted">対象データがありません</p>
+      <% else %>
+        <p class="mb-1">共分散：-</p>
+        <p class="mb-1">x分散：-</p>
+        <p class="mb-1">y分散：-</p>
+      <% end %>
+    </div>
+  </turbo-frame>
+
   <div class="accordion w-100 mb-2" id="otherAccordion">
     <div class="accordion-item">
       <h2 class="accordion-header" id="headingOther">
@@ -343,7 +363,7 @@
 </div>
 
 <turbo-frame class="calendar-frame" id="calendar">
-  <div class="p-3" style="height: 100vh;">
+  <div class="p-3 mt-5" style="height: 100vh;">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <%= link_to "← 前月",
           logs_path(request.query_parameters.merge(month: (@target_month - 1.month).strftime("%Y-%m"))),

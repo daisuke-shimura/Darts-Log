@@ -93,6 +93,20 @@ class LogsController < ApplicationController
       end
       @darts_data = target_darts
     end
+
+    if params[:calc_variance] == "1"
+      if @darts_data.present?
+        calculator = RoundCalculator.new
+        dartspoints = calculator.coordinateXY(@darts_data)
+        variance_x, variance_y, covariance = calculator.variance(dartspoints)
+  
+        @variance = {
+          variance_x: variance_x,
+          variance_y: variance_y,
+          covariance: covariance
+        }
+      end
+    end
   end
 
   def line_graph
