@@ -1,9 +1,9 @@
-<div style="width: 80%; margin: 0 auto;">
+<div style="width: 90%; margin: 0 auto;">
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <p class="fw-bold fs-5">累積分布関数用ページ</p>
+    <p class="fw-bold fs-5 mb-0">累積分布関数用ページ</p>
 
     <div>
-      Darts：<%= @darts.count %>本
+      Darts：<%= @total_darts_count %>本
       <button
         class="btn btn-outline-secondary"
         data-bs-toggle="offcanvas"
@@ -13,6 +13,18 @@
         <% if params[:mode].present? %>
           <span class="badge text-bg-primary">
             <%= @modes[params[:mode].to_sym] %>
+          </span>
+        <% end %>
+
+        <% if params[:user_ids].present? %>
+          <span class="badge text-bg-info">
+            User: <%= params[:user_ids].size %>名
+          </span>
+        <% end %>
+
+        <% if params[:conditions].present? %>
+          <span class="badge text-bg-secondary">
+            <%= params[:conditions].join(", ") %>
           </span>
         <% end %>
 
@@ -33,43 +45,72 @@
 
   <canvas data-controller="log-logic--cumulative"
           data-log-logic--cumulative-labels-value="<%= @bar_labels.to_json %>"
-          data-log-logic--cumulative-data-value="<%= @bar_data.to_json %>">
+          data-log-logic--cumulative-datasets-value="<%= @datasets.to_json %>">
   </canvas>
 </div>
 
-<div
-  class="offcanvas offcanvas-end"
-  tabindex="-1"
-  id="filterPanel"
->
-
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filterPanel">
   <div class="offcanvas-header">
     <h5>Filter</h5>
-
-    <button
-      type="button"
-      class="btn-close"
-      data-bs-dismiss="offcanvas">
-    </button>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
   </div>
 
   <div class="offcanvas-body">
-    <%= form_with url: logs_cumulative_path,
-                method: :get,
-                local: true do %>
+    <%= form_with url: logs_cumulative_path, method: :get, local: true do %>
 
       <div class="card border-light mb-2">
         <%= select_tag :mode,
-            options_for_select(
-              @modes.invert, 
-              params[:mode]&.to_sym
-            ), class: "form-select form-select-sm" 
-        %>
+            options_for_select(@modes.invert, params[:mode]&.to_sym),
+            class: "form-select form-select-sm" %>
       </div>
 
       <div class="card border-light mb-2">
         <div class="card-body py-2">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="fw-semibold text-secondary">User</span>
+            <span class="small">
+              <button type="button"
+                      class="btn btn-link btn-sm p-0 text-decoration-none"
+                      onclick="const cbs = [...this.closest('.card').querySelectorAll('input[type=checkbox]')]; const next = !cbs.every(cb => cb.checked); cbs.forEach(cb => cb.checked = next);">
+                全選択 / 解除
+              </button>
+            </span>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <% @users.each do |user| %>
+              <div class="form-check form-check-inline m-0">
+                <%= check_box_tag "user_ids[]",
+                      user.id,
+                      Array(params[:user_ids]).include?(user.id.to_s),
+                      id: "user_#{user.id}",
+                      class: "form-check-input" %>
+                <%= label_tag "user_#{user.id}", user.name, class: "form-check-label small" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
 
+      <div class="card border-light mb-2">
+        <div class="card-body py-2">
+          <div class="fw-semibold text-secondary mb-2">Condition</div>
+          <div class="d-flex flex-wrap gap-2">
+            <% RecordRound.where.not(condition: nil).distinct.pluck(:condition).each do |cond| %>
+              <div class="form-check form-check-inline m-0">
+                <%= check_box_tag "conditions[]",
+                      cond,
+                      Array(params[:conditions]).include?(cond.to_s),
+                      id: "cond_#{cond}",
+                      class: "form-check-input" %>
+                <%= label_tag "cond_#{cond}", cond, class: "form-check-label small" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="card border-light mb-2">
+        <div class="card-body py-2">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="fw-semibold text-secondary">Day</span>
 
@@ -95,9 +136,7 @@
                       params[:day_from],
                       class: "form-control form-control-sm",
                       style: "width: 108px;" %>
-
                 <span>～</span>
-
                 <%= date_field_tag :day_to,
                       params[:day_to],
                       class: "form-control form-control-sm",
@@ -112,7 +151,6 @@
                       min: 1,
                       class: "form-control",
                       style: "width: 90px;" %>
-
                 <span class="input-group-text">本</span>
               </div>
             </div>

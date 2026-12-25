@@ -296,15 +296,55 @@ class LogsController < ApplicationController
   end
 
   def cumulative
-    cumulative_data = set_cumulative_data
-
+    @users = User.all
     @modes = {
       absolute_r: "直径",
       index_r: "R"
     }
 
-    @bar_labels = cumulative_data.keys
-    @bar_data = cumulative_data.values
+    mode = params[:mode].presence || "absolute_r"
+    column = mode == "index_r" ? :index_r : :absolute_r
+    @bar_labels = mode == "index_r" ? (0..69).to_a : @r_values
+
+    # experience と同じユーザー選択（未選択時は全員）
+    selected_user_ids = params[:user_ids].presence || @users.pluck(:id)
+    target_users = @users.where(id: selected_user_ids)
+
+    @total_darts_count = 0
+
+    @datasets = target_users.map.with_index do |user, index|
+      # ユーザーごと・conditionごとに RecordRound + Game の bull ダーツを取得
+      rounds = RecordRound.where(user_id: user.id)
+
+      if params[:conditions].present?
+        rounds = rounds.where(condition: params[:conditions])
+      end
+
+      user_darts = Dart.where(record_round_id: rounds.select(:id), target: "bull")
+      user_darts = filter_by_time(user_darts)
+
+      # 累積分布関数の計算
+      values = user_darts.pluck(column).compact
+      n = values.size
+      @total_darts_count += n
+
+      counts = values.tally
+      cumulative_sum = 0
+      data = if n > 0
+               @bar_labels.map do |r|
+                 cumulative_sum += counts[r] || 0
+                 (cumulative_sum.to_f / n).round(4)
+               end
+             else
+               []
+             end
+
+      {
+        label: "#{user.name}",
+        color: GRAPH_COLORS[index % GRAPH_COLORS.size],
+        data: data
+      }
+    end
   end
 
   def experience
@@ -350,15 +390,6 @@ class LogsController < ApplicationController
       }
     ]
 
-    colors = [
-      "rgb(54, 162, 235)",   # 青
-      "rgb(255, 99, 132)",   # 赤
-      "rgb(75, 192, 192)",   # 緑
-      "rgb(255, 159, 64)",   # オレンジ
-      "rgb(153, 102, 255)",  # 紫
-      "rgb(255, 205, 86)"    # 黄色
-    ]
-
     @experience_graphs = metrics.map do |metric|
       # 選択されたユーザーごとにデータを集計
       datasets = target_users.map.with_index do |user, user_index|
@@ -377,7 +408,7 @@ class LogsController < ApplicationController
 
         {
           label: user.name,
-          color: colors[user_index % colors.size],
+          color: GRAPH_COLORS[user_index % GRAPH_COLORS.size],
           data: data
         }
       end
@@ -501,6 +532,18 @@ class LogsController < ApplicationController
 
 
   private
+  GRAPH_COLORS = [
+    "rgb(54, 162, 235)",
+    "rgb(25, 55, 130)",
+    "rgb(30, 100, 190)",
+    "rgb(100, 200, 255)",
+    "rgb(255, 159, 64)",
+    "rgb(75, 192, 100)",
+    "rgb(255, 205, 86)",
+    "rgb(153, 102, 255)",
+    "rgb(255, 99, 180)"
+  ].freeze
+
   def set_base_scopes
     @users = User.all
 

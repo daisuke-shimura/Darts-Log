@@ -5,7 +5,7 @@ Chart.register(...registerables);
 export default class extends Controller {
   static values = {
     labels: Array,
-    data: Array
+    datasets: Array
   }
 
   connect() {
@@ -13,15 +13,16 @@ export default class extends Controller {
       type: 'line',
       data: {
         labels: this.labelsValue,
-        datasets: [{
-          label: '確率',
-          data: this.dataValue,
-          borderColor: 'rgba(255, 99, 132, 1)',
+        datasets: this.datasetsValue.map(ds => ({
+          label: ds.label,
+          data: ds.data,
+          borderColor: ds.color,
+          backgroundColor: ds.color,
           borderWidth: 2,
           pointRadius: 0,
           tension: 0.1,
           stepped: true
-        }]
+        }))
       },
       options: {
         scales: {
