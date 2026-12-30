@@ -78,30 +78,22 @@
                   method: :get,
                   local: true do %>
 
-        <%# --- User 選択（既存のまま） --- %>
+        <%# --- User 選択 --- %>        
         <div class="card border-light mb-2">
           <div class="card-body py-2">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="fw-semibold text-secondary">User 選択</span>
+              <span class="fw-semibold text-secondary">User</span>
+              <span class="small">
+                <button
+                  type="button"
+                  class="btn btn-link btn-sm p-0 text-decoration-none"
+                  data-action="click->log-logic--experience#toggleAllUsers">
+                  全選択 / 解除
+                </button>
+              </span>
             </div>
 
-            <div class="d-flex align-items-center mb-2">
-              <select class="form-select form-select-sm w-auto" data-log-logic--experience-target="userSelect">
-                <option value="">ユーザーを選択...</option>
-                <% @users.each do |user| %>
-                  <option value="<%= user.id %>"><%= user.name %></option>
-                <% end %>
-              </select>
-
-              <button
-                type="button"
-                class="btn btn-primary btn-sm ms-2"
-                data-action="click->log-logic--experience#addUser">
-                Add
-              </button>
-            </div>
-
-            <div data-log-logic--experience-target="userListContainer" class="d-flex flex-wrap gap-1 mt-2">
+            <div class="d-flex flex-wrap gap-2">
               <%
                 current_user_ids =
                   if params[:user_ids].present?
@@ -113,23 +105,14 @@
                   end
               %>
               <% @users.each do |user| %>
-                <% is_selected = current_user_ids.include?(user.id.to_s) %>
-                <div
-                  class="badge bg-secondary d-inline-flex align-items-center gap-1 user-badge-item <%= 'd-none' unless is_selected %>"
-                  data-user-id="<%= user.id %>">
-                  <span><%= user.name %></span>
-                  <button
-                    type="button"
-                    class="btn-close btn-close-white btn-sm"
-                    style="font-size: 0.6rem;"
-                    data-action="click->log-logic--experience#removeUser">
-                  </button>
-                  <input
-                    type="hidden"
-                    name="user_ids[]"
-                    value="<%= user.id %>"
-                    <%= "disabled" unless is_selected %>
-                    data-log-logic--experience-target="userHiddenInput">
+                <div class="form-check form-check-inline m-0">
+                  <%= check_box_tag "user_ids[]",
+                        user.id,
+                        current_user_ids.include?(user.id.to_s),
+                        id: "user_#{user.id}",
+                        class: "form-check-input" %>
+
+                  <%= label_tag "user_#{user.id}", user.name, class: "form-check-label small" %>
                 </div>
               <% end %>
             </div>

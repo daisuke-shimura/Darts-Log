@@ -5,7 +5,7 @@ import zoomPlugin from "chartjs-plugin-zoom"
 Chart.register(...registerables, zoomPlugin)
 
 export default class extends Controller {
-  static targets = ["canvas", "select", "userSelect", "userListContainer", "userHiddenInput"]
+  static targets = ["canvas", "select"]
   static values = { graphData: Array }
 
   connect() {
@@ -103,6 +103,13 @@ export default class extends Controller {
     }
   }
 
+  toggleAllUsers(event) {
+    const cbs = [...event.currentTarget.closest('.card').querySelectorAll('input[type=checkbox]')]
+    const next = !cbs.every(cb => cb.checked)
+  
+    cbs.forEach(cb => cb.checked = next)
+  }
+
   changeGraph() {
     if (!this.chart) return
 
@@ -124,8 +131,7 @@ export default class extends Controller {
         tension: 0
       }]
     } else if (Array.isArray(graph.datasets)) {
-      const activeUserIds = this.userHiddenInputTargets
-        .filter(input => !input.disabled)
+      const activeUserIds = [...this.element.querySelectorAll('input[name="user_ids[]"]:checked')]
         .map(input => String(input.value))
 
       const targetDatasets = activeUserIds.length === 0
