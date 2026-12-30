@@ -94,6 +94,14 @@ class LogsController < ApplicationController
       @darts_data = target_darts
     end
 
+    unless @darts_data.blank?
+      count = @darts_data.size.to_f
+      x_avg = (@darts_data.sum { |d| d.x.to_f } / count).round(2)
+      y_avg = (@darts_data.sum { |d| d.y.to_f } / count).round(2)
+    
+      @center = { x: x_avg, y: y_avg }
+    end
+
     if params[:calc_variance] == "1"
       if @darts_data.present?
         calculator = RoundCalculator.new

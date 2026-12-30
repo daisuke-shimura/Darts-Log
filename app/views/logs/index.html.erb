@@ -15,11 +15,10 @@
           />
         <% end %>
 
-        <% center = all_center_of_gravity(@darts_data) %>
-        <% if center %>
+        <% if @center %>
           <circle
-            cx="<%= center[:x] %>"
-            cy="<%= center[:y] %>"
+            cx="<%= @center[:x] %>"
+            cy="<%= @center[:y] %>"
             r="2.5"
             fill="#0984E3"
             fill-opacity="1"
@@ -68,6 +67,7 @@
         <p class="mb-1">x分散：-</p>
         <p class="mb-1">y分散：-</p>
       <% end %>
+      <p class="mb-1 text-primary">重心：(<%= @center[:x] %>, <%= @center[:y] %>)</p>
     </div>
   </turbo-frame>
 
