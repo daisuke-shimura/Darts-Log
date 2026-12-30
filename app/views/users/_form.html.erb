@@ -17,6 +17,11 @@
             <%= f.text_field :name, required: true, class: "form-control", autofocus: true %>
           </div>
 
+          <div class="mb-3">
+            <%= f.label :initial, "表示名", class: "form-label" %>
+            <%= f.text_field :initial, class: "form-control" %>
+          </div>
+
           <div class="row gx-3">
             <div class="col-6 mb-3">
               <%= f.label :gender, "性別", class: "form-label" %>

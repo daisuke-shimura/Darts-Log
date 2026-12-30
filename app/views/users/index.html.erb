@@ -7,6 +7,7 @@
     <tr>
       <th>ID</th>
       <th>名前</th>
+      <th>表示名</th>
       <th>性別</th>
       <th>年齢</th>
       <th>ダーツ経験</th>
@@ -19,6 +20,7 @@
       <tr id="user_<%= user.id %>">
         <td><%= user.id %></td>
         <td><%= user.name %></td>
+        <td><%= user.initial %></td>
         <td><%= user.gender_i18n %></td>
         <td><%= user.age %></td>
         <td><%= user.experience %></td>

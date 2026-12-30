@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_11_04_044113) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_30_063728) do
   create_table "darts", force: :cascade do |t|
     t.integer "record_round_id"
     t.integer "game_round_id"
@@ -129,6 +129,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_11_04_044113) do
     t.string "experience"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "initial"
   end
 
   add_foreign_key "darts", "game_rounds"
