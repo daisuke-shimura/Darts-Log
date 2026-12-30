@@ -68,6 +68,16 @@
 
       <div class="card border-light mb-2">
         <div class="card-body py-2">
+          <span class="fw-semibold text-secondary d-block mb-1">User</span>
+          <%= select_tag :user_id,
+              options_from_collection_for_select(@users, :id, :name, params[:user_id]),
+              include_blank: "全員",
+              class: "form-select form-select-sm" %>
+        </div>
+      </div>
+
+      <div class="card border-light mb-2">
+        <div class="card-body py-2">
 
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="fw-semibold text-secondary">Day</span>
