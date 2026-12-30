@@ -362,8 +362,8 @@ class LogsController < ApplicationController
              end
 
       {
-        label: "#{user.name}",
-        color: GRAPH_COLORS[index % GRAPH_COLORS.size],
+        label: user.initial.present? ? "#{user.initial}氏" : user.name,
+        color: GRAPH_COLORS[user.id - 1],
         data: data
       }
     end
@@ -429,8 +429,8 @@ class LogsController < ApplicationController
         end
 
         {
-          label: user.name,
-          color: GRAPH_COLORS[user_index % GRAPH_COLORS.size],
+          label: user.initial.present? ? "#{user.initial}氏" : user.name,
+          color: GRAPH_COLORS[user.id - 1],
           data: data
         }
       end
