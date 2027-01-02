@@ -60,12 +60,14 @@
         <p class="mb-1">共分散：<%= @variance[:covariance] %></p>
         <p class="mb-1">x分散：<%= @variance[:variance_x] %></p>
         <p class="mb-1">y分散：<%= @variance[:variance_y] %></p>
+        <p class="mb-1 fw-semibold">最尤推定量 σ：<%= @variance[:rayleigh_sigma] %></p>
       <% elsif params[:calc_variance] == "1" %>
         <p class="mb-1 text-muted">対象データがありません</p>
       <% else %>
         <p class="mb-1">共分散：-</p>
         <p class="mb-1">x分散：-</p>
         <p class="mb-1">y分散：-</p>
+        <p class="mb-1 fw-semibold">最尤推定量 σ：-</p>
       <% end %>
       <p class="mb-1 text-primary">重心：(<%= @center[:x] %>, <%= @center[:y] %>)</p>
     </div>
