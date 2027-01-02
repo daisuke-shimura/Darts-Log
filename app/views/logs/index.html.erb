@@ -50,6 +50,7 @@
   <hr>
   <p>ダーツの総計：<%= @darts_all.count %></p>
 
+  <p class="mb-1 text-primary">重心：(<%= @center[:x] %>, <%= @center[:y] %>)</p>
   <turbo-frame id="variance_result">
     <div class="mb-3">
       <%= link_to "分散を計算",
@@ -60,16 +61,45 @@
         <p class="mb-1">共分散：<%= @variance[:covariance] %></p>
         <p class="mb-1">x分散：<%= @variance[:variance_x] %></p>
         <p class="mb-1">y分散：<%= @variance[:variance_y] %></p>
-        <p class="mb-1 fw-semibold">最尤推定量 σ：<%= @variance[:rayleigh_sigma] %></p>
+
+        <div class="text-secondary small mt-1">レイリー分布の尺度母数</div>
+        <div class="fw-semibold mb-1">
+          最尤推定量 σ：
+          <span class="fs-5 text-primary"><%= @variance[:rayleigh_sigma] %></span>
+        </div>
+
+        <div class="mb-1">
+          <div class="text-secondary mb-1">外れ量の内訳</div>
+
+          <div class="ps-2 border-start border-3">
+            <div class="mb-1">
+              <div class="small text-secondary">重心ブレ（まとまりのずれ）</div>
+              <div class="fw-semibold"><%= @variance[:bias_ratio] %> %</div>
+            </div>
+
+            <div class="mb-1">
+              <div class="small text-secondary">横ブレ</div>
+              <div class="fw-semibold"><%= @variance[:vx_ratio] %> %</div>
+            </div>
+
+            <div>
+              <div class="small text-secondary">縦ブレ</div>
+              <div class="fw-semibold"><%= @variance[:vy_ratio] %> %</div>
+            </div>
+          </div>
+        </div>
       <% elsif params[:calc_variance] == "1" %>
         <p class="mb-1 text-muted">対象データがありません</p>
       <% else %>
         <p class="mb-1">共分散：-</p>
         <p class="mb-1">x分散：-</p>
         <p class="mb-1">y分散：-</p>
-        <p class="mb-1 fw-semibold">最尤推定量 σ：-</p>
+        <div class="text-secondary small mb-1">レイリー分布の尺度母数</div>
+        <div class="fw-semibold">
+          最尤推定量 σ：
+          <span class="fs-5">-</span>
+        </div>
       <% end %>
-      <p class="mb-1 text-primary">重心：(<%= @center[:x] %>, <%= @center[:y] %>)</p>
     </div>
   </turbo-frame>
 

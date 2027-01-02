@@ -108,15 +108,26 @@ class LogsController < ApplicationController
         dartspoints = calculator.coordinateXY(@darts_data)
         variance_x, variance_y, covariance = calculator.variance(dartspoints)
   
+        center_x2 = @center[:x] ** 2
+        center_y2 = @center[:y] ** 2
         rayleigh_sigma = Math.sqrt(
-          (@center[:x] ** 2 + @center[:y] ** 2 + variance_x + variance_y) / 2.0
+          (center_x2 + center_y2 + variance_x + variance_y) / 2.0
         ).round(2)
+
+        total = center_x2 + center_y2 + variance_x + variance_y
+
+        bias_ratio = ((center_x2 + center_y2) / total * 100.0).round(2)
+        vx_ratio = (variance_x / total * 100.0).round(2)
+        vy_ratio = (variance_y / total * 100.0).round(2)
 
         @variance = {
           variance_x: variance_x,
           variance_y: variance_y,
           covariance: covariance,
-          rayleigh_sigma: rayleigh_sigma
+          rayleigh_sigma: rayleigh_sigma,
+          bias_ratio: bias_ratio,
+          vx_ratio: vx_ratio,
+          vy_ratio: vy_ratio
         }
       end
     end
